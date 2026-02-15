@@ -9,7 +9,7 @@ USER root
 
 # Create vscode user similar to base image
 ARG USERNAME=vscode
-ARG USER_UID=1000
+ARG USER_UID=1001
 ARG USER_GID=$USER_UID
 
 RUN if id -u $USER_UID &>/dev/null; then \
