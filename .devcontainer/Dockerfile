@@ -83,15 +83,15 @@ RUN set -eux \
 ARG LLVM_VERSION_CODENAME=
 RUN set -eux \
     && . /etc/os-release \
-    && llvm_version=22 llvm_suffix="" \
+    && llvm_version=22 \
     && VERSION="${VERSION:-}" \
     && repo_codename="${LLVM_VERSION_CODENAME:-${VERSION_CODENAME:-bookworm}}" \
-    && repo_suite="llvm-toolchain-${repo_codename}" \
+    && repo_suite="llvm-toolchain-${repo_codename}-${llvm_version}" \
     && if [ "$ID" = "debian" ] && { [ "${VERSION}" = "unstable" ] || [ "${VERSION}" = "testing" ] || [ "$repo_codename" = "forky" ] || [ "$repo_codename" = "trixie" ]; }; then \
-         repo_codename=unstable; repo_suite=llvm-toolchain; \
+         repo_codename=unstable; repo_suite="llvm-toolchain-${llvm_version}"; \
        fi \
-    && curl -fsSL https://apt.llvm.org/llvm-snapshot.gpg.key | gpg --dearmor -o /usr/share/keyrings/llvm-snapshot.gpg \
-    && printf "Types: deb\nURIs: http://apt.llvm.org/%s/\nSuites: %s\nComponents: main\nArchitectures: amd64\nSigned-By: /usr/share/keyrings/llvm-snapshot.gpg\n" "${repo_codename}" "${repo_suite}" \
+    && curl -fsSL https://apt.llvm.org/llvm-snapshot.gpg.key | tee /etc/apt/trusted.gpg.d/apt.llvm.org.asc \
+    && printf "Types: deb\nArchitectures: amd64 arm64\nSigned-By: /etc/apt/trusted.gpg.d/apt.llvm.org.asc\nURIs: http://apt.llvm.org/%s/\nSuites: %s\nComponents: main\n" "${repo_codename}" "${repo_suite}" \
         | tee /etc/apt/sources.list.d/llvm-toolchain.sources >/dev/null \
     && apt-get update && export DEBIAN_FRONTEND=noninteractive \
     && apt-get install -y --no-install-recommends \
@@ -110,7 +110,6 @@ RUN set -eux \
         libclang-rt-22-dev \
         liblldb-22-dev \
         libpolly-22-dev \
-        libfuzzer-22-dev \
         libomp-22-dev \
         libc++-22-dev \
         libc++abi-22-dev \
